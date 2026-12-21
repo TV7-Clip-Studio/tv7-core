@@ -29,9 +29,11 @@ def render_batch(root, count, brief, clips, output):
         direction = prompt(clip.get("prompt", brief))
         plan = clip["edit"]
         assets, frames = validate(root, plan)
-        signature = tuple((assets[cut["asset"]][0], cut["in"], cut["out"]) for cut in plan["cuts"])
+        cuts = tuple((assets[cut["asset"]][0], cut["in"], cut["out"]) for cut in plan["cuts"])
+        cues = json.dumps(plan.get("fx", []), sort_keys=True)
+        signature = (plan["width"], plan["height"], plan["fps"], cuts, cues)
         if signature in signatures:
-            raise ValueError("Each clip needs a distinct cut sequence")
+            raise ValueError("Each clip needs a distinct cut sequence, framing, or effects")
         signatures.add(signature)
         prepared.append((direction, plan, assets, frames))
 

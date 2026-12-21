@@ -55,3 +55,9 @@ Last updated: 2026-05-21
 - [X] [CO-M01-04-02] Render agent-directed promotional batches with local audiovisual cues.
     **COMPLETED** | Architect Agent | 2026-11-15
     - **NOTE**: The MCP batch journey checks prompts, video and audio effects, and editable timeline output.
+- [X] [CO-M01-04-03] Add portable reaction and impact cues.
+    **COMPLETED** | Architect Agent | 2026-11-16
+    - **NOTE**: Portable previews support timed audio ducking and nearest-neighbor punch-ins.
+- [X] [CO-M01-04-04] Correct motion trail timing and punch-in framing.
+    **COMPLETED** | Architect Agent | 2026-12-21 10:27
+    - **NOTE**: FFmpeg frame tests verify current-frame weighting, crop offsets at two strengths and unchanged frame counts. All five portable edit tests passed.

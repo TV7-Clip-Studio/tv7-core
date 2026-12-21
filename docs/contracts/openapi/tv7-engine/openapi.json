@@ -1703,6 +1703,217 @@
           }
         }
       }
+    },
+    "/v1/project-assets/{hash}": {
+      "get": {
+        "operationId": "projectAssetPreview",
+        "summary": "Stream a verified managed project video",
+        "description": "Requires the configured Engine bearer token. Development-only unprotected mode is supported. Never accepts filesystem paths.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Managed media",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connect project media"
+          },
+          "401": {
+            "description": "Engine authorization required"
+          },
+          "206": {
+            "description": "Requested video byte range"
+          },
+          "416": {
+            "description": "Invalid byte range"
+          }
+        }
+      },
+      "post": {
+        "operationId": "importProjectAsset",
+        "summary": "Register an exact producer render in local Engine storage",
+        "description": "Streams one MP4/M4V file, verifies SHA-256, and publishes an immutable checksum-addressed copy. Maximum 512 MiB; partials are removed on failure/cancellation. Repeated matching imports reuse the same address. No cloud transfer. Requires Engine authentication when configured.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registered managed media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sha256",
+                    "size_bytes"
+                  ],
+                  "properties": {
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "size_bytes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid checksum or upload"
+          },
+          "401": {
+            "description": "Engine authorization required"
+          },
+          "409": {
+            "description": "File checksum mismatch"
+          },
+          "413": {
+            "description": "Media exceeds size limit"
+          }
+        }
+      }
+    },
+    "/v1/project-assets/{hash}/thumbnail": {
+      "get": {
+        "operationId": "projectAssetThumbnail",
+        "summary": "Read a cached thumbnail for a managed project video",
+        "description": "Requires the configured Engine bearer token. Development-only unprotected mode is supported. Never accepts filesystem paths.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Managed media",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connect project media"
+          },
+          "401": {
+            "description": "Engine authorization required"
+          }
+        }
+      }
+    },
+    "/v1/project-assets/{hash}/info": {
+      "get": {
+        "operationId": "projectAssetInfo",
+        "summary": "Resolve a registered checksum to an Engine-owned source",
+        "description": "Returns a local path usable by existing Engine edit operations. Does not resolve arbitrary user-supplied paths. Requires Engine authentication when configured.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Managed media reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sha256",
+                    "size_bytes",
+                    "media_path"
+                  ],
+                  "properties": {
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "size_bytes": {
+                      "type": "integer"
+                    },
+                    "media_path": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connect project media"
+          },
+          "401": {
+            "description": "Engine authorization required"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3656,6 +3867,15 @@
                 "description": "Comma-separated words for static emphasis. Empty emphasizes the longest word in each cue. No word animation."
               }
             }
+          },
+          "producerSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProducerSettings"
+              }
+            ],
+            "nullable": true,
+            "description": "Imported local producer defaults and restrictive policy; never credentials or publication authority."
           }
         }
       },
@@ -4045,6 +4265,148 @@
               "orange",
               null
             ]
+          }
+        }
+      },
+      "ProducerSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "producer_namespace",
+          "display_name",
+          "description",
+          "timezone",
+          "destinations",
+          "creative_defaults",
+          "release_policy"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "producer_namespace": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "destinations": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "platform",
+                "account_ref"
+              ],
+              "properties": {
+                "platform": {
+                  "type": "string",
+                  "enum": [
+                    "youtube",
+                    "instagram",
+                    "tiktok"
+                  ]
+                },
+                "account_ref": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              }
+            }
+          },
+          "creative_defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caption_style",
+              "personality",
+              "colors",
+              "motion_intensity"
+            ],
+            "properties": {
+              "caption_style": {
+                "type": "string",
+                "enum": [
+                  "word_box",
+                  "clean"
+                ]
+              },
+              "personality": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "colors": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                }
+              },
+              "motion_intensity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          },
+          "release_policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "requires_explicit_approval",
+              "future_scheduling_enabled",
+              "posts_per_day",
+              "slots"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "prepare_only",
+                  "manual_approval"
+                ]
+              },
+              "requires_explicit_approval": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "future_scheduling_enabled": {
+                "type": "boolean"
+              },
+              "posts_per_day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "slots": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                }
+              }
+            }
           }
         }
       }

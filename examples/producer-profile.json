@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "producer_namespace": "example-studio",
+  "display_name": "Example Studio",
+  "description": "A producer-neutral example.",
+  "timezone": "UTC",
+  "destinations": [
+    {
+      "platform": "youtube",
+      "account_ref": "youtube:example-channel"
+    }
+  ],
+  "creative_defaults": {
+    "caption_style": "word_box",
+    "personality": "project_directed",
+    "colors": [
+      "#D4BC74",
+      "#332045"
+    ],
+    "motion_intensity": 60
+  },
+  "release_policy": {
+    "mode": "prepare_only",
+    "requires_explicit_approval": true,
+    "future_scheduling_enabled": false,
+    "posts_per_day": 2,
+    "slots": [
+      "12:00",
+      "19:00"
+    ]
+  }
+}

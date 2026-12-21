@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "release_id": "synthetic-campaign",
+  "revision": 1,
+  "producer_namespace": "example-producer",
+  "project_id": "demo",
+  "title": "The small adventure",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "description": "A synthetic contract example.",
+  "creative_brief": "Introduce the character, show the consequence, then let the payoff land.",
+  "assets": [
+    {
+      "asset_id": "master",
+      "role": "master",
+      "uri": "/workspace/demo/master.mp4",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Full trailer",
+      "description": "",
+      "review": {
+        "status": "candidate",
+        "evidence": [],
+        "sensory_access": []
+      },
+      "existing_posts": []
+    },
+    {
+      "asset_id": "clip",
+      "role": "clip",
+      "parent_asset_id": "master",
+      "uri": "/workspace/demo/clip.mp4",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "The surprise",
+      "description": "",
+      "review": {
+        "status": "candidate",
+        "evidence": [],
+        "sensory_access": []
+      },
+      "existing_posts": []
+    }
+  ],
+  "targets": [
+    {
+      "platform": "youtube",
+      "target_account_ref": "youtube:synthetic-channel"
+    }
+  ]
+}

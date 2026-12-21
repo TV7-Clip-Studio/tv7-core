@@ -2,6 +2,8 @@
 """Local stdio MCP adapter for the portable edit tools."""
 
 import argparse
+from release_project_client import ReleaseProjects, configured
+from project_media_client import ProjectMedia, media_configured
 import json
 from pathlib import Path
 import subprocess
@@ -38,7 +40,27 @@ TOOLS = {
 }
 
 
+RELEASE_TOOLS = {
+    "list_release_projects": ("List release packages in the configured creator profile.", {}),
+    "get_release_project": ("Read a scoped release package, reviews and date proposals.",
+                            {"campaign_id": {"type": "integer", "minimum": 1}}),
+    "import_release_package": ("Import project-relative package JSON as metadata. A new revision clears earlier reviews and dates. No cloud media transfer or publishing.",
+                               {"package_path": STRING}),
+    "propose_release_dates": ("Save two daily proposed dates using the current release version. Does not publish.",
+                              {"campaign_id": {"type": "integer", "minimum": 1},
+                               "expected_version": {"type": "integer", "minimum": 1},
+                               "start_date": {"type": "string", "format": "date"}}),
+}
+
+
+PROJECT_MEDIA_TOOLS = {
+    "connect_release_media": ("Connect exact local renders to Engine for Studio playback. Reads configured media roots only; never uploads to cloud.", {"package_path": STRING}),
+    "get_producer_settings": ("Read the configured profile's imported creative and release defaults.", {}),
+}
+
+
 def dispatch(root, method, params):
+    available = {**TOOLS, **(RELEASE_TOOLS if configured() else {}), **(PROJECT_MEDIA_TOOLS if media_configured() else {})}
     if method == "initialize":
         requested = params.get("protocolVersion")
         supported = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
@@ -49,19 +71,42 @@ def dispatch(root, method, params):
         return {}
     if method == "tools/list":
         return {"tools": [{"name": name, "description": description,
-                           "inputSchema": schema(properties)}
-                          for name, (description, properties) in TOOLS.items()]}
+                           "inputSchema": schema(properties),
+                           **({"annotations": {
+                               "readOnlyHint": name in ("list_release_projects", "get_release_project"),
+                               "destructiveHint": name == "import_release_package",
+                               "openWorldHint": True,
+                           }} if name in RELEASE_TOOLS else {})}
+                          for name, (description, properties) in available.items()]}
     if method != "tools/call":
         raise LookupError("Method not found")
 
     try:
         name = params.get("name")
         arguments = params.get("arguments", {})
-        if not isinstance(name, str) or name not in TOOLS:
+        if not isinstance(name, str) or name not in available:
             raise ValueError("Unknown tool")
-        if not isinstance(arguments, dict) or set(arguments) != set(TOOLS[name][1]):
+        if not isinstance(arguments, dict) or set(arguments) != set(available[name][1]):
             raise ValueError("Invalid tool arguments")
-        if name == "render_clip_batch":
+        if name in PROJECT_MEDIA_TOOLS:
+            media = ProjectMedia()
+            result = media.settings() if name == "get_producer_settings" else media.connect(root, **arguments)
+        elif name in RELEASE_TOOLS:
+            client = ReleaseProjects()
+            if name == "list_release_projects":
+                result = client.list()
+            elif name == "get_release_project":
+                result = client.get(**arguments)
+            elif name == "import_release_package":
+                result = client.import_package(root, **arguments)
+                if media_configured():
+                    try:
+                        result["local_media"] = ProjectMedia().connect(root, **arguments)
+                    except (ValueError, OSError):
+                        result["local_media"] = {"connected": [], "errors": [{"message": "Package saved; local media connection failed. Retry connect_release_media."}]}
+            else:
+                result = client.propose(**arguments)
+        elif name == "render_clip_batch":
             result = render_batch(root, **arguments)
         elif name == "save_edit":
             draft = arguments["draft"]

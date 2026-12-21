@@ -1,0 +1,325 @@
+{
+  "$defs": {
+    "Destination": {
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "enum": [
+            "youtube",
+            "instagram",
+            "tiktok"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "target_account_ref": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_:@./-]+$",
+          "title": "Target Account Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "target_account_ref"
+      ],
+      "title": "Destination",
+      "type": "object"
+    },
+    "ExistingPost": {
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "enum": [
+            "youtube",
+            "instagram",
+            "tiktok"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "target_account_ref": {
+          "maxLength": 255,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_:@./-]+$",
+          "title": "Target Account Ref",
+          "type": "string"
+        },
+        "provider_post_id": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Provider Post Id",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "provenance": {
+          "const": "producer_record",
+          "default": "producer_record",
+          "title": "Provenance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "target_account_ref",
+        "provider_post_id",
+        "url",
+        "observed_at"
+      ],
+      "title": "ExistingPost",
+      "type": "object"
+    },
+    "MediaProperties": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Duration Seconds",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 32768,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 32768,
+          "title": "Height",
+          "type": "integer"
+        },
+        "fps": {
+          "exclusiveMinimum": 0,
+          "maximum": 240,
+          "title": "Fps",
+          "type": "number"
+        }
+      },
+      "required": [
+        "duration_seconds",
+        "width",
+        "height",
+        "fps"
+      ],
+      "title": "MediaProperties",
+      "type": "object"
+    },
+    "ProducerReview": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "candidate",
+          "enum": [
+            "candidate",
+            "approved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "sensory_access": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Sensory Access",
+          "type": "array"
+        }
+      },
+      "title": "ProducerReview",
+      "type": "object"
+    },
+    "ReleaseAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "master",
+            "clip",
+            "cover",
+            "audio",
+            "source",
+            "project"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "uri": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Uri",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 10000,
+          "title": "Description",
+          "type": "string"
+        },
+        "parent_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Asset Id"
+        },
+        "media": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MediaProperties"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "review": {
+          "$ref": "#/$defs/ProducerReview"
+        },
+        "existing_posts": {
+          "items": {
+            "$ref": "#/$defs/ExistingPost"
+          },
+          "maxItems": 12,
+          "title": "Existing Posts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "asset_id",
+        "role",
+        "uri",
+        "sha256",
+        "title"
+      ],
+      "title": "ReleaseAsset",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "release_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+      "title": "Release Id",
+      "type": "string"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "producer_namespace": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+      "title": "Producer Namespace",
+      "type": "string"
+    },
+    "project_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "timezone": {
+      "maxLength": 80,
+      "title": "Timezone",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "maxLength": 10000,
+      "title": "Description",
+      "type": "string"
+    },
+    "creative_brief": {
+      "default": "",
+      "maxLength": 20000,
+      "title": "Creative Brief",
+      "type": "string"
+    },
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/ReleaseAsset"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Assets",
+      "type": "array"
+    },
+    "targets": {
+      "items": {
+        "$ref": "#/$defs/Destination"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Targets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "release_id",
+    "revision",
+    "producer_namespace",
+    "project_id",
+    "title",
+    "timezone",
+    "assets",
+    "targets"
+  ],
+  "title": "ReleasePackage",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -2452,6 +2452,321 @@
         ]
       }
     },
+    "/api/v1/campaigns": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "List Campaigns",
+        "operationId": "list_campaigns_api_v1_campaigns_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "creator_profile_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "title": "Creator Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignRead"
+                  },
+                  "title": "Response List Campaigns Api V1 Campaigns Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Import Campaign",
+        "operationId": "import_campaign_api_v1_campaigns_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignImport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Get Campaign",
+        "operationId": "get_campaign_api_v1_campaigns__campaign_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/dates": {
+      "put": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Update Dates",
+        "operationId": "update_dates_api_v1_campaigns__campaign_id__dates_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/propose": {
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Propose Dates",
+        "operationId": "propose_dates_api_v1_campaigns__campaign_id__propose_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleProposal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/reviews": {
+      "put": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Record Review",
+        "operationId": "record_review_api_v1_campaigns__campaign_id__reviews_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreativeReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/login": {
       "get": {
         "tags": [
@@ -3059,6 +3374,84 @@
           "file"
         ],
         "title": "Body_upload_video_source_api_v1_videos__video_id__source_post"
+      },
+      "CampaignImport": {
+        "properties": {
+          "creator_profile_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Creator Profile Id"
+          },
+          "package": {
+            "$ref": "#/components/schemas/ReleasePackage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "creator_profile_id",
+          "package"
+        ],
+        "title": "CampaignImport"
+      },
+      "CampaignRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "creator_profile_id": {
+            "type": "string",
+            "title": "Creator Profile Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "package": {
+            "$ref": "#/components/schemas/ReleasePackage"
+          },
+          "destinations": {
+            "items": {
+              "$ref": "#/components/schemas/DestinationReadiness"
+            },
+            "type": "array",
+            "title": "Destinations"
+          },
+          "dates": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Dates"
+          },
+          "reviews": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RecordedCreativeReview"
+            },
+            "type": "object",
+            "title": "Reviews"
+          },
+          "execution": {
+            "type": "string",
+            "const": "planning_only",
+            "title": "Execution"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "creator_profile_id",
+          "version",
+          "package",
+          "destinations",
+          "dates",
+          "reviews",
+          "execution"
+        ],
+        "title": "CampaignRead"
       },
       "ClearProfileScheduleRequest": {
         "properties": {
@@ -3752,6 +4145,130 @@
         ],
         "title": "ConfigRead"
       },
+      "CreativeReview": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+            "title": "Asset Id"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          },
+          "watched": {
+            "type": "boolean",
+            "title": "Watched"
+          },
+          "listened": {
+            "type": "boolean",
+            "title": "Listened"
+          },
+          "story_and_style": {
+            "type": "boolean",
+            "title": "Story And Style"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Notes"
+          },
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "asset_id",
+          "sha256",
+          "watched",
+          "listened",
+          "story_and_style",
+          "notes",
+          "accepted"
+        ],
+        "title": "CreativeReview"
+      },
+      "Destination": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "instagram",
+              "tiktok"
+            ],
+            "title": "Platform"
+          },
+          "target_account_ref": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_:@./-]+$",
+            "title": "Target Account Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "target_account_ref"
+        ],
+        "title": "Destination"
+      },
+      "DestinationReadiness": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "instagram",
+              "tiktok"
+            ],
+            "title": "Platform"
+          },
+          "target_account_ref": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_:@./-]+$",
+            "title": "Target Account Ref"
+          },
+          "connection_status": {
+            "type": "string",
+            "enum": [
+              "connection_recorded",
+              "connection_required",
+              "adapter_pending"
+            ],
+            "title": "Connection Status"
+          },
+          "dispatch_enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Dispatch Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "target_account_ref",
+          "connection_status",
+          "dispatch_enabled"
+        ],
+        "title": "DestinationReadiness"
+      },
       "EngineCloudAiTokenResponse": {
         "properties": {
           "token": {
@@ -3784,6 +4301,59 @@
           "credits_remaining"
         ],
         "title": "EngineCloudAiTokenResponse"
+      },
+      "ExistingPost": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "instagram",
+              "tiktok"
+            ],
+            "title": "Platform"
+          },
+          "target_account_ref": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_:@./-]+$",
+            "title": "Target Account Ref"
+          },
+          "provider_post_id": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Provider Post Id"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Url"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "provenance": {
+            "type": "string",
+            "const": "producer_record",
+            "title": "Provenance",
+            "default": "producer_record"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "target_account_ref",
+          "provider_post_id",
+          "url",
+          "observed_at"
+        ],
+        "title": "ExistingPost"
       },
       "HTTPValidationError": {
         "properties": {
@@ -4109,6 +4679,75 @@
         ],
         "title": "LoginRequest"
       },
+      "MediaProperties": {
+        "properties": {
+          "duration_seconds": {
+            "type": "number",
+            "maximum": 86400.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Seconds"
+          },
+          "width": {
+            "type": "integer",
+            "maximum": 32768.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 32768.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Height"
+          },
+          "fps": {
+            "type": "number",
+            "maximum": 240.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "duration_seconds",
+          "width",
+          "height",
+          "fps"
+        ],
+        "title": "MediaProperties"
+      },
+      "ProducerReview": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "approved"
+            ],
+            "title": "Status",
+            "default": "candidate"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Evidence"
+          },
+          "sensory_access": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Sensory Access"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProducerReview"
+      },
       "PublishJobRead": {
         "properties": {
           "id": {
@@ -4407,6 +5046,221 @@
         ],
         "title": "PublishRequest"
       },
+      "RecordedCreativeReview": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "watched": {
+            "type": "boolean",
+            "title": "Watched"
+          },
+          "listened": {
+            "type": "boolean",
+            "title": "Listened"
+          },
+          "story_and_style": {
+            "type": "boolean",
+            "title": "Story And Style"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "title": "Reviewed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sha256",
+          "watched",
+          "listened",
+          "story_and_style",
+          "notes",
+          "accepted",
+          "reviewed_at"
+        ],
+        "title": "RecordedCreativeReview"
+      },
+      "ReleaseAsset": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+            "title": "Asset Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "master",
+              "clip",
+              "cover",
+              "audio",
+              "source",
+              "project"
+            ],
+            "title": "Role"
+          },
+          "uri": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Description",
+            "default": ""
+          },
+          "parent_asset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Asset Id"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review": {
+            "$ref": "#/components/schemas/ProducerReview"
+          },
+          "existing_posts": {
+            "items": {
+              "$ref": "#/components/schemas/ExistingPost"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Existing Posts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "role",
+          "uri",
+          "sha256",
+          "title"
+        ],
+        "title": "ReleaseAsset"
+      },
+      "ReleasePackage": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "release_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+            "title": "Release Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "producer_namespace": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+            "title": "Producer Namespace"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$",
+            "title": "Project Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Timezone"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Description",
+            "default": ""
+          },
+          "creative_brief": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Creative Brief",
+            "default": ""
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseAsset"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Assets"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/Destination"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Targets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "release_id",
+          "revision",
+          "producer_namespace",
+          "project_id",
+          "title",
+          "timezone",
+          "assets",
+          "targets"
+        ],
+        "title": "ReleasePackage"
+      },
       "RescheduleRequest": {
         "properties": {
           "scheduled_at": {
@@ -4420,6 +5274,40 @@
           "scheduled_at"
         ],
         "title": "RescheduleRequest"
+      },
+      "ScheduleChange": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "dates": {
+            "patternProperties": {
+              "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Dates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "dates"
+        ],
+        "title": "ScheduleChange"
       },
       "ScheduleDraftRequest": {
         "properties": {
@@ -4482,6 +5370,27 @@
           "idempotency_key"
         ],
         "title": "ScheduleDraftRequest"
+      },
+      "ScheduleProposal": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "start_date"
+        ],
+        "title": "ScheduleProposal"
       },
       "ScheduleRescheduleRequest": {
         "properties": {

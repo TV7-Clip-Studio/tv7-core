@@ -13,6 +13,7 @@ for line in sys.stdin:
  elif m['method']=='tools/list':r={'tools':[{'name':n} for n in ['list_voice_identities','synthesize_voice','convert_voice','get_voice_job','cancel_voice_job']]}
  else:r={'content':[{'type':'text','text':'[]'}]}
  if mode=='tool_error' and m['method']=='tools/call':r={'isError':True,'content':[]}
+ print(json.dumps({'jsonrpc':'2.0','method':'notifications/progress','params':{}}))
  print(json.dumps({'id':99 if mode=='wrong_id' else m['id'],'result':r}),flush=True)
 ''');return [sys.executable,str(p)]
  def test_discovery_no_inference_and_close(self):

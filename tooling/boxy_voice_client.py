@@ -20,6 +20,9 @@ class VoiceClient:
   while True:
    if b'\n' in self.buffer:
     line,self.buffer=self.buffer.split(b'\n',1);message=json.loads(line)
+    if (isinstance(message,dict) and 'id' not in message and
+        isinstance(message.get('method'),str) and message['method'].startswith('notifications/')):
+     continue
     if not isinstance(message,dict) or message.get('id')!=identifier:raise ValueError('Mismatched MCP response')
     if 'error' in message:raise ValueError('MCP error: '+str(message['error']))
     if 'result' not in message:raise ValueError('Missing MCP result')

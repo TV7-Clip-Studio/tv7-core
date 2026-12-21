@@ -185,7 +185,7 @@ def render(plan, assets, output):
         filters.append(f"{sound},atrim=duration={duration}[a{i}]")
     labels = "".join(f"[v{i}][a{i}]" for i in range(len(plan["cuts"])))
     filters.append(f"{labels}concat=n={len(plan['cuts'])}:v=1:a=1[base_v][base_a]")
-    video_map, audio_map = apply_fx(filters, plan.get("fx", []), fps)
+    video_map, audio_map = apply_fx(filters, plan.get("fx", []), fps, width, height)
     run(args + ["-filter_complex_threads", "1", "-filter_complex", ";".join(filters),
                 "-map", video_map, "-map", audio_map, "-r", str(fps), "-c:v", "libx264",
                 "-preset", "veryfast", "-c:a", "aac", "-movflags", "+faststart", str(output)], 180)

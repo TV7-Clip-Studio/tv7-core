@@ -23,7 +23,7 @@ STRING = {"type": "string"}
 TOOLS = {
     "render_clip_batch": (
         "Render exactly count distinct clips. Supply the overall brief and agent-authored "
-        "edit plans, optionally with a prompt per clip. Uses preview FX and exports basic timelines.",
+        "edit plans, optionally with a prompt per clip. Variations may share cuts and use different FX.",
         {"count": {"type": "integer", "minimum": 1, "maximum": 8}, "brief": STRING,
          "clips": {"type": "array", "minItems": 1, "maxItems": 8,
                    "items": {"type": "object", "required": ["edit"],

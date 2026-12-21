@@ -9,12 +9,43 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from portable_edit import execute, within
+from portable_fx import apply_fx
 
 
 CORE = Path(__file__).resolve().parents[2]
 
 
 class PortableEditTest(unittest.TestCase):
+    def effect_luma(self, preset, amount, expression):
+        filters = [
+            f"nullsrc=size=160x96:rate=30,trim=end_frame=8,"
+            f"geq=lum='{expression}':cb=128:cr=128,format=yuv420p[base_v]"
+        ]
+        cue = {"preset": preset, "at": 4, "frames": 2, "amount": amount}
+        video, _ = apply_fx(filters, [cue], 30, 160, 96)
+        filters.append(f"{video}extractplanes=y")
+        pixels = subprocess.check_output([
+            "ffmpeg", "-v", "error", "-f", "lavfi", "-i", ";".join(filters),
+            "-f", "rawvideo", "-pix_fmt", "gray", "-",
+        ], timeout=10)
+        self.assertEqual(len(pixels), 8 * 160 * 96)
+        return list(pixels[::160 * 96])
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "requires FFmpeg")
+    def test_motion_trail_weights_current_frame_and_preserves_timing(self):
+        # Linear ramp in time. At full strength, the weighted mean lags by 4/7 frame.
+        self.assertEqual(self.effect_luma("motion_trail", 100, "N*14"),
+                         [0, 14, 28, 42, 48, 62, 84, 98])
+        self.assertEqual(self.effect_luma("motion_trail", 1, "N*14"),
+                         [0, 14, 28, 42, 56, 70, 84, 98])
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "requires FFmpeg")
+    def test_pixel_punch_amount_changes_centered_crop(self):
+        # Horizontal ramp. The left edge reveals the crop offset directly.
+        for amount, offset in ((10, 4), (100, 40)):
+            self.assertEqual(self.effect_luma("pixel_punch", amount, "X"),
+                             [0, 0, 0, 0, offset, offset, 0, 0])
+
     def test_project_root_rejects_symlink_and_parent_escape(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -86,10 +117,13 @@ class PortableEditTest(unittest.TestCase):
             silent = copy.deepcopy(base)
             silent["cuts"] = [{"asset": "reveal", "in": 0, "out": 30}]
             accented = copy.deepcopy(silent)
-            accented["cuts"][0]["in"], accented["cuts"][0]["out"] = 15, 45
             accented["fx"] = [
                 {"preset": "frame", "at": 5, "frames": 7, "amount": 100},
                 {"preset": "impact", "at": 5, "frames": 7, "amount": 25},
+                {"preset": "duck", "at": 4, "frames": 6, "amount": 90},
+                {"preset": "pixel_punch", "at": 13, "frames": 4, "amount": 80},
+                {"preset": "motion_trail", "at": 17, "frames": 3, "amount": 65},
+                {"preset": "metal_tick", "at": 21, "frames": 7, "amount": 10},
             ]
             clips = [{"edit": silent}, {"prompt": "Accent the reveal", "edit": accented}]
             for count, drafts in ((1, clips), (2, [clips[0], clips[0]])):
@@ -121,8 +155,14 @@ class PortableEditTest(unittest.TestCase):
                 self.assertEqual(timeline.find(".//asset-clip").get("offset"), "0s")
             self.assertEqual([item["prompt"] for item in receipt["clips"]],
                              ["Two views", "Accent the reveal"])
-            self.assertEqual(receipt["clips"][1]["preview_fx_omitted_from_timeline"], 2)
+            self.assertEqual(receipt["clips"][1]["preview_fx_omitted_from_timeline"], 6)
             paths = [root / "review" / item["preview"] for item in receipt["clips"]]
+            for path in paths:
+                frames = subprocess.check_output([
+                    "ffprobe", "-v", "error", "-select_streams", "v:0",
+                    "-show_entries", "stream=nb_frames", "-of", "csv=p=0", str(path),
+                ], text=True)
+                self.assertEqual(int(frames), 30)
             decoded = [subprocess.check_output([
                 "ffmpeg", "-v", "error", "-i", str(path), "-vn", "-f", "s16le", "-",
             ]) for path in paths]

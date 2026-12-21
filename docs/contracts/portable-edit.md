@@ -67,7 +67,14 @@ border together at output frame 90:
 
 `at` and `frames` use the assembled clip timeline, while source in/out points
 remain relative to each original asset. Available visual presets are `frame`
-and `warm_frame`. Available sound presets are `impact`, `sweep`, and `chime`.
+and `warm_frame`. Use `pixel_punch` for a centered punch-in with nearest-neighbor
+scaling. Its amount (1–100) controls how tightly it frames the center.
+Use `duck` to reduce the assembled source audio by up to 100% for an event, with
+short ramps on both ends. Cues added by sound presets play over the ducked audio.
+Use `motion_trail` to blend a short history of adjacent frames over a timed beat.
+Sound presets include `impact`, `sweep`, `chime`, `footstep`, `metal_tick`, and
+`room_tone`. See [post-production workflows](post-production-workflows.md) for
+example timing and review guidance.
 They are synthesized by FFmpeg, with no downloaded assets. Sound amount is
 capped at 30% and mixed over the original track. Use sparse cues and play the
 preview with sound before adding more. FCPXML carries the ordered cuts only,
